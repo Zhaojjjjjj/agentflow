@@ -5,6 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Button, Textarea } from "@/components/ui";
 import { toast } from "@/components/toast";
 import { useEscapeClose } from "@/components/ui";
+import FlashlightGroup from "./FlashlightGroup";
+import RevealImage from "./RevealImage";
 
 interface Template {
   id: string;
@@ -196,22 +198,25 @@ export default function ImageStudio() {
         {tplError ? (
           <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">{tplError}</p>
         ) : (
-          <div className="-mx-1 mt-2 flex gap-3 overflow-x-auto px-1 pb-2.5 pt-1.5">
+          <FlashlightGroup className="-mx-1 mt-2 flex gap-3 overflow-x-auto px-1 pb-2.5 pt-1.5">
             <button
+              data-flashlight
               onClick={() => setSelectedId(null)}
-              className={`w-44 shrink-0 rounded-2xl border p-4 text-left transition ${
+              className={`relative w-44 shrink-0 rounded-2xl border p-4 text-left transition ${
                 selectedId === null ? "border-[#7C3AED] bg-[#7C3AED]/[0.04] ring-1 ring-[#7C3AED]" : "border-slate-200 bg-white hover:border-slate-300"
               }`}
             >
               <p className="text-sm font-semibold text-slate-900">自由创作</p>
               <p className="mt-1 line-clamp-2 text-xs leading-5 text-slate-400">不用模板，自己写提示词生成或编辑。</p>
               <span className="mt-2.5 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-[11px] text-slate-500">文生图 / 图生图</span>
+              <span aria-hidden className="flashlight-overlay" />
             </button>
             {templates.map((t) => (
               <button
                 key={t.id}
+                data-flashlight
                 onClick={() => setSelectedId(t.id)}
-                className={`w-52 shrink-0 overflow-hidden rounded-2xl border text-left transition ${
+                className={`relative w-52 shrink-0 overflow-hidden rounded-2xl border text-left transition ${
                   selectedId === t.id ? "border-[#7C3AED] bg-[#7C3AED]/[0.04] ring-1 ring-[#7C3AED]" : "border-slate-200 bg-white hover:border-slate-300"
                 }`}
               >
@@ -228,12 +233,13 @@ export default function ImageStudio() {
                     {t.size === "1024x1024" ? "方形" : t.size === "1024x1536" ? "竖版" : "横版"}
                   </span>
                 </div>
+                <span aria-hidden className="flashlight-overlay" />
               </button>
             ))}
             {templates.length === 0 && (
               <p className="self-center text-sm text-slate-400">管理员还没有添加模板，可以先用自由创作。</p>
             )}
-          </div>
+          </FlashlightGroup>
         )}
       </div>
 
@@ -353,11 +359,20 @@ export default function ImageStudio() {
         ) : (
           <div className="mt-4 columns-2 gap-4 sm:columns-3 lg:columns-4">
             {jobs.map((job) => (
-              <motion.div key={job.id} layout initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="mb-4 break-inside-avoid overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+              <motion.div key={job.id} layout initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="group mb-4 break-inside-avoid overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
                 {job.status === "succeeded" && job.result_url ? (
-                  <button onClick={() => setLightbox(job)} className="block w-full">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={job.result_url} alt={job.template_name || "生成图"} className="block h-auto w-full" loading="lazy" />
+                  <button onClick={() => setLightbox(job)} className="relative block w-full">
+                    {job.source_url ? (
+                      <>
+                        <RevealImage baseSrc={job.result_url} revealSrc={job.source_url} alt={job.template_name || "生成图"} />
+                        <span className="pointer-events-none absolute left-2 top-2 rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-medium text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 [@media(hover:hover)]:group-hover:opacity-100">
+                          原图
+                        </span>
+                      </>
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={job.result_url} alt={job.template_name || "生成图"} className="block h-auto w-full" loading="lazy" />
+                    )}
                   </button>
                 ) : (
                   <div

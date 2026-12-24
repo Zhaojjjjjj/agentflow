@@ -96,6 +96,74 @@
   -webkit-mask: linear-gradient(to top, rgba(0, 0, 0, 0) 80%, rgba(0, 0, 0, 1) 100%);
 }
 
+/* 模板卡手电筒光效（gradient-border-flashlight）：表面淡紫光晕 + 1px 边框环高亮，
+   中心坐标由 FlashlightGroup 写入 --fx/--fy（未钳制，邻卡也能接到光） */
+.flashlight-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  background: radial-gradient(
+    240px circle at var(--fx, -999px) var(--fy, -999px),
+    rgba(124, 58, 237, 0.09),
+    transparent 70%
+  );
+}
+.flashlight-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    240px circle at var(--fx, -999px) var(--fy, -999px),
+    rgba(124, 58, 237, 0.7),
+    rgba(124, 58, 237, 0.25) 45%,
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* 作品卡聚光显露原图（reveal-hover-effect）：羽化径向遮罩，坐标/半径由 RevealImage 缓动写入 */
+.reveal-hover {
+  --reveal-x: 50%;
+  --reveal-y: 50%;
+  --reveal-radius: 0px;
+}
+.reveal-hover-overlay {
+  -webkit-mask-image: radial-gradient(
+    circle var(--reveal-radius) at var(--reveal-x) var(--reveal-y),
+    rgb(0 0 0 / 1) 0%,
+    rgb(0 0 0 / 1) 40%,
+    rgb(0 0 0 / 0.75) 60%,
+    rgb(0 0 0 / 0.4) 75%,
+    rgb(0 0 0 / 0.12) 88%,
+    transparent 100%
+  );
+  mask-image: radial-gradient(
+    circle var(--reveal-radius) at var(--reveal-x) var(--reveal-y),
+    rgb(0 0 0 / 1) 0%,
+    rgb(0 0 0 / 1) 40%,
+    rgb(0 0 0 / 0.75) 60%,
+    rgb(0 0 0 / 0.4) 75%,
+    rgb(0 0 0 / 0.12) 88%,
+    transparent 100%
+  );
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  will-change: -webkit-mask-image, mask-image;
+}
+@media (hover: none), (pointer: coarse) {
+  .reveal-hover-overlay {
+    display: none;
+  }
+}
+
 /* React Flow 连线：默认浅灰，hover 高亮紫色（非 layer，避免被 xyflow 默认样式覆盖） */
 .react-flow__edge:not(.selected) .react-flow__edge-path {
   stroke: #cbd5e1;
