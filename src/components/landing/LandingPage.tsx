@@ -4,6 +4,8 @@ import Reveal from "./Reveal";
 import LiveDemo from "./LiveDemo";
 import TiltPanel from "./TiltPanel";
 import ScrollProgress from "./ScrollProgress";
+import WordReveal from "./WordReveal";
+import ProgressiveBlur from "./ProgressiveBlur";
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
 const serif = Instrument_Serif({
@@ -162,9 +164,14 @@ const BENTO: {
 
 export default function LandingPage() {
   return (
-    <div className={`${inter.className} bg-white text-slate-900 antialiased`}>
+    <div className={`${inter.className} relative bg-white text-slate-900 antialiased`}>
+      {/* 版心测量线（container-lines）：max-w-6xl 两侧发丝线，宽屏才显 */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 z-[1] hidden min-[1200px]:block">
+        <span className="absolute inset-y-0 left-[calc((100%-72rem)/2)] w-px bg-[rgba(24,24,27,0.09)]" />
+        <span className="absolute inset-y-0 right-[calc((100%-72rem)/2)] w-px bg-[rgba(24,24,27,0.09)]" />
+      </div>
       {/* ---------- nav ---------- */}
-      <header className="fixed inset-x-0 top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
+      <header className="fixed inset-x-0 top-0 z-30 bg-white/75 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center px-6">
           <span className="flex items-center gap-2">
             <span className="h-2.5 w-2.5 rounded-full bg-[#7C3AED]" />
@@ -195,6 +202,7 @@ export default function LandingPage() {
         </div>
         <ScrollProgress />
       </header>
+      <ProgressiveBlur />
 
       {/* ---------- hero ---------- */}
       <section className="relative overflow-hidden pt-16">
@@ -208,13 +216,17 @@ export default function LandingPage() {
             <Reveal>
               <MicroLabel>AI 连载创作平台</MicroLabel>
             </Reveal>
-            <Reveal delay={0.06}>
-              <h1 className="mt-6 text-5xl font-semibold leading-[1.06] tracking-tight text-slate-900 md:text-7xl">
-                好故事，
-                <br />
-                <span className={`${serif.className} italic text-[#7C3AED]`}>一集一集</span>写下去
-              </h1>
-            </Reveal>
+            <WordReveal
+              delay={0.06}
+              className="mt-6 text-5xl font-semibold leading-[1.06] tracking-tight text-slate-900 md:text-7xl"
+              lines={[
+                [{ text: "好故事，" }],
+                [
+                  { text: "一集一集", className: `${serif.className} italic text-[#7C3AED]` },
+                  { text: "写下去" },
+                ],
+              ]}
+            />
             <Reveal delay={0.12}>
               <p className="mt-6 max-w-md text-[15px] leading-7 text-slate-500 md:text-base">
                 AgentFlow 是小说与网剧剧本的连载工作室：定下世界观，AI
@@ -225,7 +237,7 @@ export default function LandingPage() {
               <div className="mt-9 flex flex-wrap items-center gap-3">
                 <Link
                   href="/login"
-                  className="rounded-xl bg-[#7C3AED] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[#6D28D9]"
+                  className="shadow-beautiful-sm rounded-xl bg-[#7C3AED] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[#6D28D9]"
                 >
                   开始创作
                 </Link>
@@ -233,7 +245,7 @@ export default function LandingPage() {
                   href={GITHUB_URL}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-xl border border-slate-200 bg-white px-6 py-3 font-mono text-sm text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900"
+                  className="shadow-beautiful-sm rounded-xl border border-slate-200 bg-white px-6 py-3 font-mono text-sm text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900"
                 >
                   $ git clone agentflow
                 </a>
@@ -278,7 +290,10 @@ export default function LandingPage() {
       </section>
 
       {/* ---------- bento features ---------- */}
-      <section id="features" className="border-t border-slate-200/70 bg-slate-50/50">
+      <section id="features" className="relative border-t border-slate-200/70 bg-slate-50/50">
+        {/* 测量线角部方块（hero 下沿与版心线交点） */}
+        <span aria-hidden className="pointer-events-none absolute left-[calc((100%-72rem)/2)] top-0 z-[2] hidden h-[5px] w-[5px] -translate-x-1/2 -translate-y-1/2 bg-[rgba(24,24,27,0.28)] min-[1200px]:block" />
+        <span aria-hidden className="pointer-events-none absolute right-[calc((100%-72rem)/2)] top-0 z-[2] hidden h-[5px] w-[5px] translate-x-1/2 -translate-y-1/2 bg-[rgba(24,24,27,0.28)] min-[1200px]:block" />
         <div className="mx-auto max-w-6xl px-6 py-24">
           <SectionHead
             micro="Features"
@@ -291,7 +306,7 @@ export default function LandingPage() {
           <div className="mt-12 grid gap-4 md:grid-cols-3">
             {BENTO.map((f, i) => (
               <Reveal key={f.title} delay={(i % 3) * 0.06} className={f.large ? "md:col-span-2" : ""}>
-                <div className="group h-full rounded-2xl border border-slate-200 bg-white p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#7C3AED]/40 hover:shadow-lg hover:shadow-[#7C3AED]/10">
+                <div className="shadow-beautiful-md hover:shadow-beautiful-lg group h-full rounded-2xl border border-slate-200 bg-white p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#7C3AED]/40">
                   <h3 className="text-[15px] font-semibold text-slate-900">{f.title}</h3>
                   <p className="mt-2 max-w-md text-sm leading-6 text-slate-500">{f.desc}</p>
                   {f.art}
@@ -322,7 +337,7 @@ export default function LandingPage() {
               ["04", "连载", "正文入库并生成摘要，成为下一集的前情记忆。"],
             ].map(([no, title, desc], i) => (
               <Reveal key={no} delay={i * 0.06} className="h-full">
-                <div className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6">
+                <div className="shadow-beautiful-sm flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6">
                   <p className="font-mono text-xs font-semibold text-[#7C3AED]">{no}</p>
                   <h3 className="mt-3 text-[15px] font-semibold text-slate-900">{title}</h3>
                   <p className="mt-2 text-sm leading-6 text-slate-500">{desc}</p>
@@ -365,7 +380,7 @@ export default function LandingPage() {
               ].flatMap((c) => [c, c]).map(([title, micro, desc], i) => (
                 <div
                   key={`${title}-${i}`}
-                  className="flex w-64 shrink-0 items-start gap-3 rounded-2xl border border-slate-200 bg-white p-5"
+                  className="shadow-beautiful-sm flex w-64 shrink-0 items-start gap-3 rounded-2xl border border-slate-200 bg-white p-5"
                 >
                   <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-[#7C3AED]" />
                   <div className="min-w-0">
@@ -394,7 +409,7 @@ export default function LandingPage() {
             }
             desc="Next.js 全栈工作室部署在 Vercel，故事库、流水线与模型层解耦，各司其职。"
           />
-          <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 md:grid-cols-4">
+          <div className="shadow-beautiful-md mt-12 grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 md:grid-cols-4">
             {[
               ["01 / Studio", "创作工作室", "Next.js 全栈 · 作品管理 · 连载流 · 人物与伏笔面板"],
               ["02 / Pipeline", "写集流水线", "大纲 → 审稿 → 扩写 → 记忆入库，Inngest 异步执行"],
@@ -414,19 +429,27 @@ export default function LandingPage() {
       </section>
 
       {/* ---------- CTA ---------- */}
-      <section className="border-t border-slate-200/70 bg-slate-50/50">
+      <section className="relative border-t border-slate-200/70 bg-slate-50/50">
+        <span aria-hidden className="pointer-events-none absolute left-[calc((100%-72rem)/2)] top-0 z-[2] hidden h-[5px] w-[5px] -translate-x-1/2 -translate-y-1/2 bg-[rgba(24,24,27,0.28)] min-[1200px]:block" />
+        <span aria-hidden className="pointer-events-none absolute right-[calc((100%-72rem)/2)] top-0 z-[2] hidden h-[5px] w-[5px] translate-x-1/2 -translate-y-1/2 bg-[rgba(24,24,27,0.28)] min-[1200px]:block" />
         <div className="mx-auto max-w-6xl px-6 py-28 text-center">
           <Reveal>
             <MicroLabel>Get started</MicroLabel>
-            <h2 className="mx-auto mt-5 max-w-2xl text-4xl font-semibold tracking-tight text-slate-900 md:text-5xl">
-              开始你的第一部
-              <br />
-              <span className={`${serif.className} italic text-[#7C3AED]`}>连载</span>
-            </h2>
+          </Reveal>
+          <WordReveal
+            as="h2"
+            delay={0.06}
+            className="mx-auto mt-5 max-w-2xl text-4xl font-semibold tracking-tight text-slate-900 md:text-5xl"
+            lines={[
+              [{ text: "开始你的第一部" }],
+              [{ text: "连载", className: `${serif.className} italic text-[#7C3AED]` }],
+            ]}
+          />
+          <Reveal delay={0.12}>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
               <Link
                 href="/login"
-                className="rounded-xl bg-[#7C3AED] px-7 py-3 text-sm font-medium text-white transition-colors hover:bg-[#6D28D9]"
+                className="shadow-beautiful-sm rounded-xl bg-[#7C3AED] px-7 py-3 text-sm font-medium text-white transition-colors hover:bg-[#6D28D9]"
               >
                 进入工作室
               </Link>
@@ -434,7 +457,7 @@ export default function LandingPage() {
                 href={GITHUB_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-xl border border-slate-200 bg-white px-7 py-3 text-sm font-medium text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900"
+                className="shadow-beautiful-sm rounded-xl border border-slate-200 bg-white px-7 py-3 text-sm font-medium text-slate-600 transition-colors hover:border-slate-300 hover:text-slate-900"
               >
                 查看源码
               </a>

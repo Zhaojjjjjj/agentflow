@@ -31,7 +31,7 @@ export default function TiltPanel({ children }: { children: ReactNode }) {
         onPointerMove={onMove}
         onPointerLeave={onLeave}
         style={{ rotateX, rotateY, transformStyle: "preserve-3d" }}
-        className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-200/60"
+        className="shadow-beautiful-lg rounded-2xl border border-slate-200 bg-white p-5"
       >
         {children}
       </motion.div>
