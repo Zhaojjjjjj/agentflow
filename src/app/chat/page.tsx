@@ -1,12 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ThinkingOrb, type OrbState } from "thinking-orbs";
 import TopNav from "@/components/TopNav";
 import Logo from "@/components/Logo";
 import { useMe } from "@/components/UserMenu";
 import { Markdown, Skeleton } from "@/components/ui";
 import { toast } from "@/components/toast";
 import { confirmDialog } from "@/components/confirm";
+
+/** 思考步骤文案 → orb 语义状态（thinking-orbs）：查记忆=检索，画图/做页面=成形，写=撰写 */
+function orbStateForStep(step: string): OrbState {
+  if (/查|检索|搜索|回忆/.test(step)) return "searching";
+  if (/画|脑图|页面|图表|流程图/.test(step)) return "shaping";
+  if (/写/.test(step)) return "composing";
+  if (/整理|准备/.test(step)) return "working";
+  return "solving";
+}
 
 interface Conversation {
   id: string;
@@ -591,7 +601,14 @@ export default function ChatPage() {
                                     className="msg-in inline-flex items-center gap-2 text-[12.5px] text-slate-400"
                                   >
                                     {isLast ? (
-                                      <span className="h-3 w-3 animate-spin rounded-full border-[1.5px] border-slate-200 border-t-brand-500" />
+                                      <ThinkingOrb
+                                        state={orbStateForStep(st)}
+                                        size={20}
+                                        theme="light"
+                                        color="#7C3AED"
+                                        aria-hidden="true"
+                                        className="-my-0.5 shrink-0"
+                                      />
                                     ) : (
                                       <svg width="12" height="12" viewBox="0 0 16 16" fill="none" className="text-slate-300">
                                         <path d="M3 8.5 6.5 12 13 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -608,14 +625,8 @@ export default function ChatPage() {
                               })}
                             </div>
                           ) : (
-                            <span className="inline-flex items-center gap-1.5 py-2">
-                              {[0, 1, 2].map((i) => (
-                                <span
-                                  key={i}
-                                  className="h-1.5 w-1.5 animate-bounce rounded-full bg-slate-300"
-                                  style={{ animationDelay: `${i * 0.15}s` }}
-                                />
-                              ))}
+                            <span className="inline-flex items-center gap-2 py-1.5" role="status" aria-label="Luna 正在思考">
+                              <ThinkingOrb state="solving" size={20} theme="light" color="#7C3AED" aria-hidden="true" />
                             </span>
                           )}
                           {streaming && m.content && (

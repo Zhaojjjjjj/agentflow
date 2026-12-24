@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { BorderBeam } from "border-beam";
 import { Button, Textarea } from "@/components/ui";
 import { toast } from "@/components/toast";
 import { useEscapeClose } from "@/components/ui";
@@ -43,6 +44,7 @@ function fmtTime(iso: string) {
 }
 
 export default function ImageStudio() {
+  const reduceMotion = useReducedMotion();
   const [templates, setTemplates] = useState<Template[]>([]);
   const [tplError, setTplError] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null); // null = 自由创作
@@ -359,7 +361,18 @@ export default function ImageStudio() {
         ) : (
           <div className="mt-4 columns-2 gap-4 sm:columns-3 lg:columns-4">
             {jobs.map((job) => (
-              <motion.div key={job.id} layout initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="group mb-4 break-inside-avoid overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+              <BorderBeam
+                key={job.id}
+                size="pulse-inner"
+                theme="light"
+                colorVariant="ocean"
+                staticColors
+                strength={0.7}
+                duration={2.6}
+                active={job.status === "running" && !reduceMotion}
+                className="mb-4 break-inside-avoid"
+              >
+              <motion.div layout initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} aria-busy={job.status === "running"} className="group overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
                 {job.status === "succeeded" && job.result_url ? (
                   <button onClick={() => setLightbox(job)} className="relative block w-full">
                     {job.source_url ? (
@@ -424,6 +437,7 @@ export default function ImageStudio() {
                   </button>
                 </div>
               </motion.div>
+              </BorderBeam>
             ))}
           </div>
         )}

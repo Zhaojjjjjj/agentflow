@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { ThinkingOrb, type OrbState } from "thinking-orbs";
 import TopNav from "@/components/TopNav";
 import { Button, Badge, PageHeader, Skeleton, EmptyState, Markdown, Accordion } from "@/components/ui";
 import { toast } from "@/components/toast";
@@ -31,11 +32,33 @@ interface Job {
 
 const STAGE_ORDER = ["queued", "context", "outline", "outline_review", "drafting", "review", "memorize", "cover", "done"];
 
-/** 写作中的加载动画：实时阶段文案 + 打字机光标 + 墨水书写骨架线 */
-function WritingLoader({ progress, stageLabel }: { progress?: string; stageLabel?: string }) {
+/** 流水线阶段 → orb 语义状态（thinking-orbs）：只在活动真的变化时才换 */
+const ORB_BY_STAGE: Record<string, OrbState> = {
+  queued: "working",
+  context: "searching",
+  outline: "solving",
+  outline_review: "working",
+  drafting: "composing",
+  review: "solving",
+  memorize: "working",
+  cover: "shaping",
+};
+
+/** 写作中的加载动画：语义状态球 + 实时阶段文案 + 打字机光标 + 墨水书写骨架线 */
+function WritingLoader({ progress, stage, stageLabel }: { progress?: string; stage?: string; stageLabel?: string }) {
   const lines = [100, 96, 98, 90, 94, 62];
   return (
     <div className="py-14">
+      <div className="mb-6 flex justify-center" role="status" aria-label={progress || "AI 正在写作"}>
+        <ThinkingOrb
+          state={ORB_BY_STAGE[stage ?? ""] ?? "composing"}
+          size={64}
+          theme="light"
+          color="#7C3AED"
+          paused={stage === "outline_review"}
+          aria-hidden="true"
+        />
+      </div>
       <p className="text-center text-sm font-medium text-slate-800">
         {progress || "AI 正在写作"}
         <span
@@ -529,7 +552,7 @@ export default function EpisodeDetail({ projectId, episodeId }: { projectId: str
           ) : episode.content ? (
             <Markdown text={episode.content} />
           ) : jobRunning ? (
-            <WritingLoader progress={job?.progress} stageLabel={job?.stageLabel} />
+            <WritingLoader progress={job?.progress} stage={job?.stage} stageLabel={job?.stageLabel} />
           ) : (
             <p className="text-sm text-slate-400">还没有正文。</p>
           )}
